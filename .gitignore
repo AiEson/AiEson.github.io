@@ -4,4 +4,13 @@ build
 .vscode
 yarn.lock
 yarn-error.log
-package-lock.json
+
+.env*
+!.env.example
+.npmrc
+
+/.impeccable/
+/DESIGN.md
+/PRODUCT.md
+/public/imgs/**/*.webp.json
+/public/imgs/**/*.png.json

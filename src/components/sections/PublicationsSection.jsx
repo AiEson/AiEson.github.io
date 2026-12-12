@@ -1,352 +1,175 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, ChevronDown, ChevronUp, FileText, Code, Link, BookMarked, Copy, X } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { BookOpen, Check, ChevronDown, Code2, Copy, FileText, Github, Link2, Quote, Search, X } from 'lucide-react';
 import publications from '../../data/publications';
-import { InlineMath } from 'react-katex';
-import 'katex/dist/katex.min.css';
+import FormattedText from '../FormattedText';
 
-const PublicationsSection = () => {
-  const [expandedPublications, setExpandedPublications] = useState([]);
-  const [bibtexModal, setBibtexModal] = useState({ show: false, content: '', title: '' });
-  const [copySuccess, setCopySuccess] = useState(false);
+const selectedPapers = publications
+  .filter(paper => paper.preview)
+  .sort((first, second) =>
+    (first.selectedOrder ?? Number.MAX_SAFE_INTEGER) - (second.selectedOrder ?? Number.MAX_SAFE_INTEGER)
+  );
+const technicalReports = publications.filter(paper => paper.type === 'technical-report');
+const views = {
+  selected: 'Selected',
+  reports: 'Technical Reports',
+  all: `All (${publications.length})`
+};
+const resources = [
+  { key: 'paper', label: 'Paper', icon: FileText },
+  { key: 'arxiv', label: 'arXiv', icon: BookOpen },
+  { key: 'project', label: 'Project', icon: Link2 },
+  { key: 'code', label: 'Code', icon: Code2 },
+  { key: 'repository', label: 'GitHub', icon: Github }
+];
 
-  const togglePublication = (index) => {
-    setExpandedPublications(prev => 
-      prev.includes(index) 
-        ? prev.filter(i => i !== index)
-        : [...prev, index]
-    );
-  };
-  
-  // 显示BibTeX弹窗
-  const showBibtexModal = (bibtex, title) => {
-    setBibtexModal({
-      show: true,
-      content: bibtex,
-      title: title
-    });
-  };
-  
-  // 关闭BibTeX弹窗
-  const closeBibtexModal = () => {
-    setBibtexModal({
-      show: false,
-      content: '',
-      title: ''
-    });
-    setCopySuccess(false);
-  };
-  
-  // 复制BibTeX到剪贴板
-  const copyBibtex = async () => {
+const CitationDialog = ({ paper, onClose }) => {
+  const dialog = useRef(null);
+  const citation = useRef(null);
+  const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    dialog.current.showModal();
+  }, []);
+
+  const copy = async () => {
     try {
-      await navigator.clipboard.writeText(bibtexModal.content);
-      setCopySuccess(true);
-      
-      // 3秒后重置复制成功状态
-      setTimeout(() => {
-        setCopySuccess(false);
-      }, 3000);
-    } catch (err) {
-      console.error('Failed to copy: ', err);
+      await navigator.clipboard.writeText(paper.bibtex);
+      setStatus('copied');
+    } catch {
+      window.getSelection().selectAllChildren(citation.current);
+      setStatus('manual');
     }
-  };
-  
-  // 解析文本中的Markdown样式标记、LaTeX公式和超链接
-  const parseMarkdown = (text, supportLatex = false) => {
-    if (!text) return '';
-    
-    // 处理加粗文本 (**text**) 和超链接 ([text](url))
-    let parts = [];
-    let lastIndex = 0;
-    
-    // 第一步：处理加粗文本和超链接
-    const combinedRegex = /(?:\*\*(.*?)\*\*)|(?:\[(.*?)\]\((.*?)\))/g;
-    let match;
-    
-    while ((match = combinedRegex.exec(text)) !== null) {
-      // 添加匹配前的普通文本
-      if (match.index > lastIndex) {
-        parts.push({
-          type: 'text',
-          content: text.substring(lastIndex, match.index)
-        });
-      }
-      
-      // 判断是加粗文本还是超链接
-      if (match[1] !== undefined) {
-        // 加粗文本
-        parts.push({
-          type: 'bold',
-          content: match[1] // 提取**之间的内容
-        });
-      } else if (match[2] !== undefined && match[3] !== undefined) {
-        // 超链接
-        parts.push({
-          type: 'link',
-          content: match[2], // 提取[]之间的文本
-          url: match[3]      // 提取()之间的URL
-        });
-      }
-      
-      lastIndex = match.index + match[0].length;
-    }
-    
-    // 添加剩余的普通文本
-    if (lastIndex < text.length) {
-      parts.push({
-        type: 'text',
-        content: text.substring(lastIndex)
-      });
-    }
-    
-    // 第二步：如果支持LaTeX，处理每个部分中的LaTeX表达式
-    if (supportLatex) {
-      const processedParts = [];
-      const latexRegex = /\$(.*?)\$/g;
-      
-      // 处理每个部分中的LaTeX
-      for (const part of parts) {
-        if (part.type === 'text') {
-          const textContent = part.content;
-          let textParts = [];
-          let textLastIndex = 0;
-          let latexMatch;
-          
-          // 在文本中查找LaTeX表达式
-          while ((latexMatch = latexRegex.exec(textContent)) !== null) {
-            // 添加LaTeX前的普通文本
-            if (latexMatch.index > textLastIndex) {
-              textParts.push({
-                type: 'text',
-                content: textContent.substring(textLastIndex, latexMatch.index)
-              });
-            }
-            
-            // 添加LaTeX表达式
-            textParts.push({
-              type: 'latex',
-              content: latexMatch[1] // 提取$之间的内容
-            });
-            
-            textLastIndex = latexMatch.index + latexMatch[0].length;
-          }
-          
-          // 添加剩余的普通文本
-          if (textLastIndex < textContent.length) {
-            textParts.push({
-              type: 'text',
-              content: textContent.substring(textLastIndex)
-            });
-          }
-          
-          // 将解析后的文本部分添加到处理后的部分中
-          processedParts.push(...textParts);
-        } else {
-          // 直接添加非文本部分（如加粗文本）
-          processedParts.push(part);
-        }
-      }
-      
-      parts = processedParts;
-    }
-    
-    // 将解析后的部分渲染为React元素
-    return (
-      <>
-        {parts.map((part, index) => {
-          if (part.type === 'bold') {
-            return <strong key={index} className="text-blue-700">{part.content}</strong>;
-          } else if (part.type === 'latex') {
-            return <InlineMath key={index} math={part.content} />;
-          } else if (part.type === 'link') {
-            return <a key={index} href={part.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{part.content}</a>;
-          } else {
-            return <span key={index}>{part.content}</span>;
-          }
-        })}
-      </>
-    );
   };
 
   return (
-    <section id="publications" className="py-20 relative">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="max-w-6xl mx-auto"
-        >
-          <div className="bg-white rounded-xl shadow-md p-8">
-            <h2 className="text-3xl font-bold mb-8 flex items-center">
-              <BookOpen className="mr-3" /> Publications
-            </h2>
-            <div className="space-y-6">
-              {publications.map((pub, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  className="border border-gray-200 rounded-lg overflow-hidden"
-                >
-                  <div
-                    className="p-4 cursor-pointer hover:bg-gray-50 transition-colors flex justify-between items-center"
-                    onClick={() => togglePublication(index)}
-                  >
-                    <div>
-                      <h3 className="text-xl font-semibold mb-1">{pub.title}</h3>
-                      <p className="text-gray-600 text-sm mb-1">{parseMarkdown(pub.authors)}</p>
-                      <p className="text-gray-500 text-sm">{pub.journal}</p>
-                    </div>
-                    {expandedPublications.includes(index) ? (
-                      <ChevronUp className="text-gray-500" />
-                    ) : (
-                      <ChevronDown className="text-gray-500" />
-                    )}
-                  </div>
-
-                  {expandedPublications.includes(index) && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="px-4 pb-4"
-                    >
-                      <div className="border-t border-gray-200 pt-4">
-                        <h4 className="font-medium mb-2">Abstract</h4>
-                        <p className="text-gray-600 mb-4">{parseMarkdown(pub.abstract, true)}</p>
-                        
-                        <div className="flex space-x-4">
-                          {pub.links.paper && (
-                            <a
-                              href={pub.links.paper}
-                              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <FileText className="mr-1" size={16} /> Paper
-                            </a>
-                          )}
-                          {pub.links.code && (
-                            <a
-                              href={pub.links.code}
-                              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Code className="mr-1" size={16} /> Code
-                            </a>
-                          )}
-                          {pub.links.project && (
-                            <a
-                              href={pub.links.project}
-                              className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Link className="mr-1" size={16} /> Project
-                            </a>
-                          )}
-                          <button
-                            onClick={() => showBibtexModal(pub.bibtex, pub.title)}
-                            className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
-                          >
-                            <BookMarked className="mr-1" size={16} /> BibTeX
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </motion.div>
+    <dialog
+      ref={dialog} aria-labelledby="citation-label" onClose={onClose}
+      onClick={event => {
+        if (event.target === dialog.current) dialog.current.close();
+      }}
+    >
+      <div className="citation">
+        <div className="flex items-center justify-between">
+          <h3 id="citation-label">BibTeX</h3>
+          <button type="button" className="icon-button" aria-label="Close citation" onClick={() => dialog.current.close()}>
+            <X size={20} />
+          </button>
+        </div>
+        <p>{paper.title}</p>
+        <pre ref={citation} tabIndex={0}>{paper.bibtex}</pre>
+        <div className="flex flex-wrap items-center justify-end gap-3" aria-live="polite">
+          {status === 'manual' && <span>Text selected. Use your device’s copy command.</span>}
+          <button type="button" className="copy-button" onClick={copy}>
+            {status === 'copied' ? <><Check size={17} /> Copied</> : <><Copy size={17} /> Copy BibTeX</>}
+          </button>
+        </div>
       </div>
+    </dialog>
+  );
+};
 
-      {/* BibTeX Modal with AnimatePresence for exit animations */}
-      <AnimatePresence>        
-      {bibtexModal.show && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
-          onClick={(e) => {
-            // 只在点击背景时关闭，点击弹窗内容时不关闭
-            if (e.target === e.currentTarget) {
-              closeBibtexModal();
-            }
-          }}
-        >
-          <motion.div 
-            initial={{ scale: 0.9, y: 20, opacity: 0 }}
-            animate={{ scale: 1, y: 0, opacity: 1 }}
-            exit={{ scale: 0.9, y: 20, opacity: 0 }}
-            transition={{ 
-              type: "spring", 
-              damping: 25, 
-              stiffness: 300,
-              duration: 0.4 
-            }}
-            className="bg-white rounded-lg shadow-xl w-full max-w-3xl"
-            onClick={e => e.stopPropagation()} // 防止点击弹窗时触发背景点击事件
-          >
-            <div className="flex items-center justify-between p-4 border-b">
-              <motion.h3 
-                initial={{ x: -20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-lg font-semibold truncate"
-              >
-                BibTeX: {bibtexModal.title}
-              </motion.h3>
-              <motion.button
-                whileHover={{ rotate: 90 }}
-                transition={{ duration: 0.2 }}
-                onClick={closeBibtexModal}
-                className="text-gray-500 hover:text-gray-700 focus:outline-none"
-              >
-                <X size={20} />
-              </motion.button>
-            </div>
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-              className="p-4"
-            >
-              <pre className="bg-gray-100 rounded p-3 text-sm font-mono whitespace-pre-wrap overflow-auto max-h-96">
-                {bibtexModal.content}
-              </pre>
-            </motion.div>
-            <div className="flex justify-end p-4 border-t">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={copyBibtex}
-                className={`flex items-center px-4 py-2 rounded-md ${copySuccess ? 'bg-green-500 text-white' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-              >
-                {copySuccess ? (
-                  <>
-                    <span className="mr-2">Copied</span> ✓
-                  </>
-                ) : (
-                  <>
-                    <Copy size={16} className="mr-2" /> Copy BibTeX
-                  </>
-                )}
-              </motion.button>
-            </div>
-          </motion.div>
-        </motion.div>
+const Publication = ({ paper, illustrated, onCite }) => {
+  const [expanded, setExpanded] = useState(false);
+  const abstractId = useId();
+  const [authors, note] = paper.authors.split(' | ');
+
+  return (
+    <article className="publication">
+      {illustrated && paper.preview && (
+        <a className="preview" href={paper.links.project || paper.links.paper}
+          aria-label={`View ${paper.title}`} target="_blank" rel="noopener noreferrer">
+          <img
+            src={`${process.env.PUBLIC_URL}/imgs/papers/${paper.preview}`}
+            style={{ objectFit: paper.previewFit }}
+            loading="lazy"
+            alt=""
+          />
+        </a>
       )}
-      </AnimatePresence>
+      <div>
+        <h3>
+          <button type="button" aria-expanded={expanded} aria-controls={abstractId} onClick={() => setExpanded(!expanded)}>
+            {paper.title}
+          </button>
+        </h3>
+        <p className="authors">
+          <FormattedText>{authors}</FormattedText>
+          {note && <span className="contribution">{note}</span>}
+        </p>
+        <p className="venue">{paper.journal}</p>
+        <div className="resources">
+          {resources.map(({ key, label, icon: Icon }) => paper.links[key] && (
+            <a key={key} href={paper.links[key]} target="_blank" rel="noopener noreferrer">
+              <Icon size={16} />{label}
+            </a>
+          ))}
+          <button type="button" aria-haspopup="dialog" onClick={() => onCite(paper)}>
+            <Quote size={16} />BibTeX
+          </button>
+          <button type="button" aria-expanded={expanded} aria-controls={abstractId} onClick={() => setExpanded(!expanded)}>
+            Abstract <ChevronDown size={16} />
+          </button>
+        </div>
+        <p id={abstractId} className="abstract" hidden={!expanded}>
+          {expanded && <FormattedText>{paper.abstract}</FormattedText>}
+        </p>
+      </div>
+    </article>
+  );
+};
+
+const PublicationsSection = () => {
+  const [view, setView] = useState('selected');
+  const [query, setQuery] = useState('');
+  const [citing, setCiting] = useState(null);
+  const all = view === 'all';
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const featured = view === 'reports' ? technicalReports : selectedPapers;
+  const papers = all ? publications.filter(paper => {
+    const authors = paper.authors.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    const citedAuthors = paper.bibtex.match(/\bauthor\s*=\s*\{([^}]+)\}/i)?.[1] || '';
+    const fields = `${paper.title} ${authors} ${citedAuthors} ${paper.journal}`.toLowerCase();
+    const year = paper.journal.match(/\b(?:19|20)\d{2}\b/)?.[0] || paper.bibtex.match(/\byear\s*=\s*\{(\d{4})\}/i)?.[1];
+    return terms.every(term => /^\d{4}$/.test(term) ? term === year : fields.includes(term));
+  }) : featured;
+
+  return (
+    <section id="publications" aria-labelledby="publications-heading">
+      <div className="section-heading">
+        <h2 id="publications-heading">Publications</h2>
+        <div className="paper-switch" role="group" aria-label="Publication list">
+          {Object.entries(views).map(([key, label]) => (
+            <button
+              key={key} type="button" aria-pressed={view === key}
+              onClick={() => {
+                setView(key);
+                if (key !== 'all') setQuery('');
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {all && (
+        <div className="paper-search">
+          <Search size={18} />
+          <input
+            type="search" placeholder="Search by title, author, venue or year"
+            aria-label="Search publications" value={query} onChange={event => setQuery(event.target.value)}
+          />
+          <span aria-live="polite">{papers.length} {papers.length === 1 ? 'result' : 'results'}</span>
+        </div>
+      )}
+      {papers.map(paper => (
+        <Publication key={paper.title} paper={paper} illustrated={!all} onCite={setCiting} />
+      ))}
+      {papers.length === 0 && (
+        <p className="empty-state">
+          No publications found. <button type="button" className="text-action" onClick={() => setQuery('')}>Clear search</button>
+        </p>
+      )}
+      {citing && <CitationDialog paper={citing} onClose={() => setCiting(null)} />}
     </section>
   );
 };

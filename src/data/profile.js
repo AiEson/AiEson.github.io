@@ -1,3 +1,5 @@
+const phdAdvisors = "[Yawei Luo](https://scholar.google.com/citations?user=pnVwaGsAAAAJ) and [Yi Yang](https://scholar.google.com/citations?user=RMSuNFwAAAAJ)";
+
 const profile = {
   avatar: "./imgs/profile/cartoon.png",
   name: "Chunshi Wang",
@@ -8,27 +10,23 @@ const profile = {
   },
   education: [
     {
-      period: "September 2025 - Present",
+      period: "Sep 2025 – Present",
       institution: "Zhejiang University",
-      degree: "Master"
+      degree: `Second-year PhD student, advised by ${phdAdvisors}.`
     },
     {
-      period: "June 2025 - Present",
-      institution: "{fig:./imgs/profile/Tencent_Logo.svg}Hunyuan3D",
-      degree: "Research Intern, working closely with [Liu Jian](https://hitcslj.github.io/), supervised by [Li Yang](https://yang-l1.github.io/)"
+      period: "Jun 2025 – Present",
+      institution: "Tencent Hunyuan3D",
+      degree: "Research intern working closely with [Liu Jian](https://hitcslj.github.io/) under the supervision of [Li Yang](https://yang-l1.github.io/)."
     },
     {
-      period: "September 2021 - June 2025",
+      period: "Sep 2021 – Jun 2025",
       institution: "Guilin University of Electronic Technology",
-      degree: "Bachelor"
+      degree: "Bachelor’s degree"
     }
   ],
-  researchInterests: [
-    "3D Vision", 
-    "3D Generation", 
-    "Interactive Audio Generation", 
-    "Semi-supervised Learning"
-  ]
+  introduction: `I’m a second-year PhD student at [Zhejiang University](https://www.zju.edu.cn/english/), advised by ${phdAdvisors}. I’m also a research intern at [Tencent Hunyuan3D](https://3d.hunyuan.tencent.com/).`,
+  researchInterests: "My research focuses on **3D vision** and **3D generation**."
 };
 
 export default profile;
