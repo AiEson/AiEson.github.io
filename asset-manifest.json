@@ -1,10 +1,15 @@
 {
   "files": {
-    "main.css": "/static/css/main.91d681d6.css",
-    "main.js": "/static/js/main.2bcab36b.js",
+    "main.css": "/static/css/main.27f5b4b9.css",
+    "main.js": "/static/js/main.ed21d23e.js",
+    "static/media/source-serif-4-latin-standard-normal.woff2": "/static/media/source-serif-4-latin-standard-normal.1a97523a10cc84811140.woff2",
+    "static/media/source-serif-4-latin-ext-standard-normal.woff2": "/static/media/source-serif-4-latin-ext-standard-normal.686eb107ee2ed09f78ea.woff2",
+    "static/media/source-serif-4-cyrillic-standard-normal.woff2": "/static/media/source-serif-4-cyrillic-standard-normal.d022be7fe4277c756ccb.woff2",
     "static/media/KaTeX_AMS-Regular.ttf": "/static/media/KaTeX_AMS-Regular.853be92419a6c3766b9a.ttf",
     "static/media/KaTeX_Main-Regular.ttf": "/static/media/KaTeX_Main-Regular.9eba1d77abcf2aa6e94e.ttf",
     "static/media/KaTeX_Main-Bold.ttf": "/static/media/KaTeX_Main-Bold.8169508bf58f8bd92ad8.ttf",
+    "static/media/source-serif-4-greek-standard-normal.woff2": "/static/media/source-serif-4-greek-standard-normal.4c7084ddf942cf395a87.woff2",
+    "static/media/source-serif-4-cyrillic-ext-standard-normal.woff2": "/static/media/source-serif-4-cyrillic-ext-standard-normal.5aa29650eeedb28f59ce.woff2",
     "static/media/KaTeX_Main-Italic.ttf": "/static/media/KaTeX_Main-Italic.fa675e5e4bec9eb250b6.ttf",
     "static/media/KaTeX_AMS-Regular.woff": "/static/media/KaTeX_AMS-Regular.d562e886c52f12660a41.woff",
     "static/media/KaTeX_Main-BoldItalic.ttf": "/static/media/KaTeX_Main-BoldItalic.828abcb200061cffbaae.ttf",
@@ -12,8 +17,10 @@
     "static/media/KaTeX_Math-BoldItalic.ttf": "/static/media/KaTeX_Math-BoldItalic.bf2d440b3a42ea78a998.ttf",
     "static/media/KaTeX_Main-Regular.woff": "/static/media/KaTeX_Main-Regular.4f35fbcc9ee8614c2bcc.woff",
     "static/media/KaTeX_Main-Bold.woff": "/static/media/KaTeX_Main-Bold.0c3b8929d377c0e9b2f3.woff",
+    "static/media/source-serif-4-vietnamese-standard-normal.woff2": "/static/media/source-serif-4-vietnamese-standard-normal.5f3efdbe61241d14f298.woff2",
     "static/media/KaTeX_AMS-Regular.woff2": "/static/media/KaTeX_AMS-Regular.73ea273a72f4aca30ca5.woff2",
     "static/media/KaTeX_Typewriter-Regular.ttf": "/static/media/KaTeX_Typewriter-Regular.c5c02d763c89380dcb4e.ttf",
+    "static/media/public-sans-latin-wght-normal.woff2": "/static/media/public-sans-latin-wght-normal.50608be65d3737b3d069.woff2",
     "static/media/KaTeX_Main-Regular.woff2": "/static/media/KaTeX_Main-Regular.f650f111a3b890d116f1.woff2",
     "static/media/KaTeX_Main-Bold.woff2": "/static/media/KaTeX_Main-Bold.39890742bc957b368704.woff2",
     "static/media/KaTeX_SansSerif-Bold.ttf": "/static/media/KaTeX_SansSerif-Bold.5b49f4993ae22d7975b4.ttf",
@@ -25,6 +32,7 @@
     "static/media/KaTeX_Main-BoldItalic.woff": "/static/media/KaTeX_Main-BoldItalic.428978dc7837d46de091.woff",
     "static/media/KaTeX_Math-Italic.woff": "/static/media/KaTeX_Math-Italic.96759856b4e70f3a8338.woff",
     "static/media/KaTeX_Math-BoldItalic.woff": "/static/media/KaTeX_Math-BoldItalic.3f07ed67f06c720120ce.woff",
+    "static/media/public-sans-latin-ext-wght-normal.woff2": "/static/media/public-sans-latin-ext-wght-normal.8e4ac7aadf9c21737754.woff2",
     "static/media/KaTeX_Main-Italic.woff2": "/static/media/KaTeX_Main-Italic.fe2176f79edaa716e621.woff2",
     "static/media/KaTeX_Main-BoldItalic.woff2": "/static/media/KaTeX_Main-BoldItalic.20f389c4120be058d80a.woff2",
     "static/media/KaTeX_Script-Regular.ttf": "/static/media/KaTeX_Script-Regular.fc9ba5249878cd8f8d88.ttf",
@@ -50,6 +58,7 @@
     "static/media/KaTeX_SansSerif-Regular.woff2": "/static/media/KaTeX_SansSerif-Regular.cd5e231e0cc53b2cb2c0.woff2",
     "static/media/KaTeX_Script-Regular.woff2": "/static/media/KaTeX_Script-Regular.c81d1b2a4b75d3eded60.woff2",
     "static/media/KaTeX_Caligraphic-Bold.woff": "/static/media/KaTeX_Caligraphic-Bold.d757c535a2e5902f1325.woff",
+    "static/media/public-sans-vietnamese-wght-normal.woff2": "/static/media/public-sans-vietnamese-wght-normal.95ec58ab807772bf6c30.woff2",
     "static/media/KaTeX_Caligraphic-Regular.woff": "/static/media/KaTeX_Caligraphic-Regular.db074fa22cf224af93d7.woff",
     "static/media/KaTeX_Size3-Regular.ttf": "/static/media/KaTeX_Size3-Regular.8d6b6822586eea3d3b20.ttf",
     "static/media/KaTeX_Caligraphic-Bold.woff2": "/static/media/KaTeX_Caligraphic-Bold.a1abf90dfd72792a577a.woff2",
@@ -63,11 +72,11 @@
     "static/media/KaTeX_Size3-Regular.woff": "/static/media/KaTeX_Size3-Regular.7947224e8a9914fa332b.woff",
     "static/media/KaTeX_Size3-Regular.woff2": "/static/media/KaTeX_Size3-Regular.e1951519f6f0596f7356.woff2",
     "index.html": "/index.html",
-    "main.91d681d6.css.map": "/static/css/main.91d681d6.css.map",
-    "main.2bcab36b.js.map": "/static/js/main.2bcab36b.js.map"
+    "main.27f5b4b9.css.map": "/static/css/main.27f5b4b9.css.map",
+    "main.ed21d23e.js.map": "/static/js/main.ed21d23e.js.map"
   },
   "entrypoints": [
-    "static/css/main.91d681d6.css",
-    "static/js/main.2bcab36b.js"
+    "static/css/main.27f5b4b9.css",
+    "static/js/main.ed21d23e.js"
   ]
 }
